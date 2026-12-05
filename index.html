@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHARK TASKS — Daily Planner</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+:root {
+    --bg: #061827;
+    --panel: #0c263a;
+    --panel2: #10344b;
+    --cyan: #6ce8ed;
+    --blue: #3299bc;
+    --text: #e2f7fa;
+    --muted: #8baeba;
+    --ink: #dff7fa;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background:
+        radial-gradient(ellipse at top right, #16465b 0%, transparent 45%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    padding: 35px 18px;
+}
+
+.container { max-width: 1000px; margin: auto; }
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--cyan);
+}
+
+.date {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.hero {
+    background: linear-gradient(120deg, #103c54, #0a263a);
+    border: 1px solid #286079;
+    border-radius: 22px;
+    padding: 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.hero small {
+    color: var(--cyan);
+    letter-spacing: 3px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.hero h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    margin: 12px 0 8px;
+}
+
+.hero p { color: var(--muted); font-size: 14px; }
+
+.mascot {
+    font-size: 90px;
+    animation: swim 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #6ce8ed44);
+}
+
+@keyframes swim {
+    50% { transform: translateY(-12px) rotate(-5deg); }
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat, .panel {
+    background: var(--panel);
+    border: 1px solid #1b4053;
+    border-radius: 16px;
+    padding: 22px;
+}
+
+.stat span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat h2 {
+    color: var(--cyan);
+    font-size: 28px;
+    margin-top: 7px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.panel h3 { font-size: 17px; margin-bottom: 18px; }
+
+.progress-track {
+    height: 8px;
+    background: #1b4053;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3299bc, #6ce8ed);
+    border-radius: 20px;
+    transition: .3s;
+}
+
+.progress-text {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+input, select {
+    background: #071c2b;
+    border: 1px solid #28536a;
+    color: var(--text);
+    padding: 12px;
+    border-radius: 9px;
+    font-family: inherit;
+    outline: none;
+    min-width: 0;
+}
+
+input { flex: 1; }
+input:focus, select:focus { border-color: var(--cyan); }
+
+button {
+    background: var(--cyan);
+    color: #062033;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button:hover { opacity: .8; }
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.filter {
+    background: #16394e;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 8px 13px;
+}
+
+.filter.active {
+    background: var(--cyan);
+    color: #062033;
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.task {
+    background: #102e43;
+    padding: 13px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #1c4358;
+}
+
+.task input { flex: none; accent-color: var(--cyan); }
+
+.task-name { flex: 1; font-size: 13px; overflow-wrap: anywhere; }
+
+.task.done .task-name {
+    text-decoration: line-through;
+    color: #658493;
+}
+
+.priority {
+    font-size: 10px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: #173f53;
+    color: var(--cyan);
+}
+
+.delete {
+    background: transparent;
+    color: #91adbb;
+    padding: 3px 6px;
+    font-size: 16px;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px 5px;
+    font-size: 13px;
+}
+
+.category {
+    padding: 15px;
+    background: #102e43;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.category strong { font-size: 13px; }
+.category p { color: var(--muted); font-size: 11px; margin-top: 5px; }
+
+.quote {
+    margin-top: 20px;
+    padding: 18px;
+    background: #10344b;
+    border-left: 3px solid var(--cyan);
+    border-radius: 8px;
+    color: #b9dce5;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #648696;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+@media(max-width:700px) {
+    .layout { grid-template-columns: 1fr; }
+    .hero { padding: 25px; }
+    .mascot { font-size: 65px; }
+    .stats { gap: 8px; }
+    .stat { padding: 14px; }
+    .stat h2 { font-size: 22px; }
+    form { flex-wrap: wrap; }
+    form input { min-width: 100%; }
+}
+
+/* Japanese-inspired graphic design accents */
+.jp, .kanji, .jp-label { font-family: 'Noto Sans JP', sans-serif; }
+.logo { display:flex; align-items:center; gap:10px; }
+.logo::after {
+    content:'鮫'; display:inline-grid; place-items:center;
+    width:29px; height:29px; border:1px solid var(--cyan);
+    color:var(--cyan); font:900 17px 'Noto Sans JP',sans-serif;
+    transform:rotate(8deg);
+}
+.hero { position:relative; isolation:isolate; }
+.hero::before {
+    content:'海'; position:absolute; z-index:-1; right:145px; top:-44px;
+    font:900 190px/1 'Noto Sans JP',sans-serif;
+    color:var(--cyan); opacity:.075; transform:rotate(-9deg);
+}
+.hero::after {
+    content:'深海 / DEEP SEA'; position:absolute; right:28px; bottom:18px;
+    color:var(--cyan); opacity:.65; font:700 9px 'Outfit',sans-serif;
+    letter-spacing:3px;
+}
+.hero small { display:flex; align-items:center; gap:9px; }
+.hero small::before {
+    content:'波'; font:700 16px 'Noto Sans JP',sans-serif;
+}
+.hero h1 { position:relative; }
+.hero-copy-jp {
+    display:block; margin-top:13px; color:var(--cyan); opacity:.8;
+    font:500 11px 'Noto Sans JP',sans-serif; letter-spacing:4px;
+}
+.mascot { position:relative; z-index:1; }
+.mascot::after {
+    content:'サメ'; position:absolute; right:-14px; bottom:-12px;
+    font:900 16px 'Noto Sans JP',sans-serif; color:var(--cyan);
+    letter-spacing:2px; transform:rotate(-8deg);
+}
+.panel h3 { display:flex; align-items:center; gap:9px; }
+.jp-kicker {
+    color:var(--cyan); opacity:.65;
+    font:500 10px 'Noto Sans JP',sans-serif; letter-spacing:2px;
+}
+.stat, .category { position:relative; overflow:hidden; }
+.stat::after {
+    content:'魚'; position:absolute; right:12px; bottom:-13px;
+    color:var(--cyan); opacity:.08; font:900 47px 'Noto Sans JP',sans-serif;
+    pointer-events:none;
+}
+.category::after {
+    content:attr(data-kanji); position:absolute; right:12px; top:4px;
+    font:900 31px 'Noto Sans JP',sans-serif; color:var(--cyan);
+    opacity:.12; pointer-events:none;
+}
+.quote { position:relative; }
+.quote::after {
+    content:'心'; position:absolute; right:12px; bottom:3px;
+    color:var(--cyan); opacity:.15; font:900 35px 'Noto Sans JP',sans-serif;
+}
+footer { display:flex; justify-content:center; align-items:center; gap:12px; }
+footer::before, footer::after {
+    content:'◆'; color:var(--cyan); opacity:.65; font-size:8px;
+}
+@media(max-width:700px) {
+    .hero::before { right:72px; top:-12px; font-size:125px; }
+    .hero::after { right:16px; bottom:10px; font-size:8px; }
+    .mascot::after { right:-7px; }
+}
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div class="logo">🦈 SHARK TASKS</div>
+    <div class="date" id="date"></div>
+</header>
+
+<section class="hero">
+    <div>
+        <small>YOUR DAILY OCEAN LOG <span class="jp-kicker">海の記録</span></small>
+        <h1>Stay focused.<br>Keep swimming.</h1>
+        <p>One task at a time. You've got this!</p>
+        <span class="hero-copy-jp">一歩ずつ、前へ。</span>
+    </div>
+    <div class="mascot">🦈</div>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <span>TOTAL TASKS</span>
+        <h2 id="total">0</h2>
+    </div>
+    <div class="stat">
+        <span>COMPLETED</span>
+        <h2 id="completed">0</h2>
+    </div>
+    <div class="stat">
+        <span>REMAINING</span>
+        <h2 id="remaining">0</h2>
+    </div>
+</section>
+
+<div class="layout">
+
+<main class="panel">
+    <h3>◈ Today's Tasks <span class="jp-kicker">今日の任務</span></h3>
+
+    <form id="taskForm">
+        <input id="taskInput" placeholder="What needs to be done?" required>
+        <select id="priority">
+            <option value="Normal">Normal</option>
+            <option value="High">High</option>
+            <option value="Low">Low</option>
+        </select>
+        <button type="submit">+</button>
+    </form>
+
+    <div class="filters">
+        <button class="filter active" data-filter="All">All</button>
+        <button class="filter" data-filter="Active">Active</button>
+        <button class="filter" data-filter="Completed">Completed</button>
+    </div>
+
+    <div class="progress-text" id="progressText">0% completed</div>
+    <div class="progress-track">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+</main>
+
+<aside class="panel">
+    <h3>◈ Your Ocean Zones <span class="jp-kicker">海域案内</span></h3>
+
+    <div class="category">
+        <strong>📚 Academic Reef</strong>
+        <p>Assignments, readings, projects and exams.</p>
+    </div>
+
+    <div class="category">
+        <strong>🎨 Creative Current</strong>
+        <p>Sketching, design work and personal projects.</p>
+    </div>
+
+    <div class="category">
+        <strong>🌊 Personal Tide</strong>
+        <p>Errands, hobbies and everyday responsibilities.</p>
+    </div>
+
+    <div class="quote">
+        "Even the biggest sharks started somewhere in the deep."
+        <br><br>— YOUR LITTLE OCEAN REMINDER
+    </div>
+</aside>
+
+</div>
+
+<footer>SHARK TASKS · KEEP SWIMMING FORWARD <span class="jp-kicker">前進</span></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let tasks = JSON.parse(localStorage.getItem('sharkTasks') || '[]');
+let currentFilter = 'All';
+
+$('date').textContent = new Date().toLocaleDateString(
+    'en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' }
+);
+
+function save() {
+    localStorage.setItem('sharkTasks', JSON.stringify(tasks));
+}
+
+function render() {
+    const completed = tasks.filter(t => t.done).length;
+    const total = tasks.length;
+    const percent = total ? Math.round(completed / total * 100) : 0;
+
+    $('total').textContent = total;
+    $('completed').textContent = completed;
+    $('remaining').textContent = total - completed;
+    $('progress').style.width = percent + '%';
+    $('progressText').textContent = percent + '% completed';
+
+    const filtered = tasks.filter(t =>
+        currentFilter === 'All' ||
+        (currentFilter === 'Active' && !t.done) ||
+        (currentFilter === 'Completed' && t.done)
+    );
+
+    $('taskList').innerHTML = '';
+
+    if (!filtered.length) {
+        $('taskList').innerHTML =
+            '<div class="empty">🐟 No tasks here. Enjoy the ocean!</div>';
+    }
+
+    filtered.forEach(task => {
+        const div = document.createElement('div');
+        div.className = 'task' + (task.done ? ' done' : '');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.done;
+        checkbox.addEventListener('change', () => {
+            task.done = checkbox.checked;
+            save();
+            render();
+        });
+
+        const name = document.createElement('span');
+        name.className = 'task-name';
+        name.textContent = task.name;
+
+        const priority = document.createElement('span');
+        priority.className = 'priority';
+        priority.textContent = task.priority;
+
+        const del = document.createElement('button');
+        del.className = 'delete';
+        del.textContent = '×';
+        del.setAttribute('aria-label', 'Delete task');
+        del.addEventListener('click', () => {
+            tasks = tasks.filter(t => t.id !== task.id);
+            save();
+            render();
+        });
+
+        div.append(checkbox, name, priority, del);
+        $('taskList').appendChild(div);
+    });
+}
+
+$('taskForm').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const name = $('taskInput').value.trim();
+    if (!name) return;
+
+    tasks.push({
+        id: Date.now() + Math.random(),
+        name,
+        priority: $('priority').value,
+        done: false
+    });
+
+    $('taskInput').value = '';
+    save();
+    render();
+});
+
+document.querySelectorAll('.filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+
+        document.querySelectorAll('.filter').forEach(b =>
+            b.classList.toggle('active', b === btn)
+        );
+
+        render();
+    });
+});
+
+render();
+</script>
+</body>
+</html>
